@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bimbel Madani - Zona Hijaiyah</title>
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Fredoka (Judul/Tombol), Nunito (Teks UI), Amiri & Noto Naskh Arabic (Huruf Hijaiyah), Playfair Display (Logo MADANI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fredoka:wght@500;600;700&family=Noto+Naskh+Arabic:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Konfigurasi Warna & Font Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['Fredoka', 'sans-serif'],
+                        'body': ['Nunito', 'sans-serif'],
+                        'arabic': ['"Noto Naskh Arabic"', 'Amiri', 'serif'],
+                        'serif-logo': ['"Playfair Display"', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        madani: {
+                            DEFAULT: '#622AB5',
+                            dark: '#4A1D96',
+                            light: '#F3E8FF',
+                        },
+                        cream: {
+                            DEFAULT: '#FFFDF7',
+                            warm: '#FEF9EE',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Gaya Khusus Game Anak, Pola Geometris Islami Halus, & Tipografi Arab -->
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #FFFDF7;
+            /* Pola geometris bintang Islami sangat halus */
+            background-image:
+                radial-gradient(circle at 20% 10%, rgba(16, 185, 129, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.09) 0%, transparent 40%),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2310B981' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M30 4 L36 24 L56 30 L36 36 L30 56 L24 36 L4 30 L24 24 Z'/%3E%3Ccircle cx='30' cy='30' r='5'/%3E%3C/g%3E%3C/svg%3E");
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Tipografi Huruf Arab agar harakat (fathah, kasrah, dhammah, tanwin, sukun, tasydid) sangat jelas dan tidak terpotong */
+        .arabic-text {
+            font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+            direction: rtl;
+            unicode-bidi: isolate;
+            line-height: 1.95 !important;
+            padding-top: 0.15em;
+            padding-bottom: 0.15em;
+        }
+
+        /* Efek Tombol 3D Ramah Anak */
+        .btn-3d {
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 0 rgba(0, 0, 0, 0.14) !important;
+        }
+
+        /* Animasi Muncul Kartu */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.95) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Animasi Bintang Bergiliran di Layar Hasil */
+        @keyframes starBounce {
+            0% { opacity: 0; transform: scale(0) rotate(-30deg); }
+            60% { opacity: 1; transform: scale(1.25) rotate(10deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        .star-animate {
+            opacity: 0;
+            animation: starBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Animasi Mengambang Halus */
+        @keyframes floatSoft {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSoft 3s ease-in-out infinite;
+        }
+
+        /* Animasi Gelombang Suara saat Audio Diputar */
+        @keyframes waveBar {
+            0%, 100% { transform: scaleY(0.4); }
+            50% { transform: scaleY(1.2); }
+        }
+        .sound-wave span {
+            display: inline-block;
+            width: 3px;
+            height: 14px;
+            background-color: currentColor;
+            border-radius: 999px;
+            animation: waveBar 0.7s ease-in-out infinite;
+        }
+        .sound-wave span:nth-child(2) { animation-delay: 0.15s; height: 18px; }
+        .sound-wave span:nth-child(3) { animation-delay: 0.3s; height: 12px; }
+
+        /* Kanvas Konfeti */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="text-slate-700 selection:bg-emerald-200 selection:text-emerald-900 flex flex-col">
+
+    <!-- Kanvas untuk Efek Konfeti Kemenangan -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- =========================================================================
+         HEADER ATAS (LOGO BIMBEL MADANI HANYA 1X DI SINI!)
+    ========================================================================== -->
+    <header class="w-full max-w-5xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-3 z-10">
+        <!-- Logo Resmi Bimbel Madani (Satu-satunya di seluruh aplikasi) -->
+        <button onclick="handleLogoClick()" class="flex items-center gap-3 group text-left focus:outline-none">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl shadow-md shadow-purple-200 group-hover:scale-105 transition-transform border-2 border-white overflow-hidden shrink-0">
+                <!-- SVG Inline Logo Resmi Bimbel Madani -->
+                <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Bimbel Madani">
+                    <defs>
+                        <linearGradient id="madaniBgHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#622AB5"/>
+                            <stop offset="100%" stop-color="#4A1D96"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="120" height="120" rx="20" fill="url(#madaniBgHeader)"/>
+                    <!-- Tulang Tengah Buku -->
+                    <rect x="58.5" y="13" width="3" height="64" rx="1.5" fill="#FFFFFF"/>
+                    <!-- 3 Bilah Halaman Kiri -->
+                    <g fill="#FFFFFF">
+                        <path d="M44 20 L55.5 39 L55.5 76 L44 59 Z"/>
+                        <path d="M33 25 L41 33 L41 61 L53.5 77 L48.5 77 L33 63 Z"/>
+                        <path d="M21 31 L29.5 36 L29.5 64.5 L46.5 77.5 L40.5 77.5 L21 66.5 Z"/>
+                    </g>
+                    <!-- 3 Bilah Halaman Kanan (Simetris) -->
+                    <g fill="#FFFFFF" transform="translate(120, 0) scale(-1, 1)">
+                        <path d="M44 20 L55.5 39 L55.5 76 L44 59 Z"/>
+                        <path d="M33 25 L41 33 L41 61 L53.5 77 L48.5 77 L33 63 Z"/>
+                        <path d="M21 31 L29.5 36 L29.5 64.5 L46.5 77.5 L40.5 77.5 L21 66.5 Z"/>
+                    </g>
+                    <!-- Teks MADANI -->
+                    <text x="60" y="104" text-anchor="middle" fill="#FFFFFF" font-family="'Playfair Display', Georgia, serif" font-weight="800" font-size="18.5" letter-spacing="1.2">MADANI</text>
+                </svg>
+            </div>
+            <div>
+                <div class="font-display font-bold text-lg sm:text-2xl text-madani leading-tight tracking-wide">
+                    Bimbel Madani
+                </div>
+                <div class="text-xs sm:text-sm font-bold text-emerald-700">
+                    Zona Hijaiyah • Khusus Siswa Madani
+                </div>
+            </div>
+        </button>
+
+        <!-- Tombol Aksi Kanan Header -->
+        <div class="flex items-center gap-2">
+            <button id="btn-header-menu" onclick="handleBackToMenu()"
+                class="hidden btn-3d bg-white hover:bg-emerald-50 text-emerald-700 border-2 border-emerald-200 rounded-2xl px-3.5 py-2.5 shadow-[0_4px_0_0_#A7F3D0] font-display font-semibold text-sm">
+                ⬅ Menu
+            </button>
+            <button id="btn-sound" onclick="toggleSound()" aria-label="Matikan atau nyalakan suara"
+                class="btn-3d bg-white hover:bg-amber-50 text-amber-700 border-2 border-amber-200 rounded-2xl px-3.5 py-2.5 shadow-[0_4px_0_0_#FDE68A] flex items-center gap-2 font-display font-semibold text-sm">
+                <span id="sound-icon" class="text-lg">🔊</span>
+                <span id="sound-label" class="hidden sm:inline">Suara: ON</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Kontainer Utama -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-4 sm:py-6 flex flex-col justify-center z-10">
+
+        <!-- =========================================================
+             LAYAR 1: MENU UTAMA
+        ========================================================== -->
+        <section id="screen-menu" class="animate-pop-in space-y-6">
+            <!-- Kartu Sambutan Hangat Islami -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-emerald-100/70 border-2 border-emerald-100 text-center relative overflow-hidden">
+                <div class="absolute -top-8 -left-8 w-28 h-28 bg-emerald-100/70 rounded-full pointer-events-none"></div>
+                <div class="absolute -bottom-8 -right-8 w-32 h-32 bg-amber-100/80 rounded-full pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <div class="text-4xl sm:text-5xl mb-2 animate-float">🌙📖✨</div>
+                    <h1 class="font-display font-bold text-2xl sm:text-4xl text-emerald-900 mb-2">
+                        Assalamu'alaikum, Sahabat Madani!
+                    </h1>
+                    <p class="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto font-semibold mb-6">
+                        Yuk Belajar Hijaiyah dengan cara yang seru dan menyenangkan! Kamu bisa membuka Kamus Mini dulu atau langsung pilih level kuis di bawah ini.
+                    </p>
+
+                    <!-- Tombol Menonjol: Belajar Huruf Dulu (Kamus Mini) -->
+                    <button onclick="openDictionary()"
+                        class="btn-3d inline-flex items-center justify-center gap-3 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white font-display font-bold text-base sm:text-lg px-7 py-3.5 rounded-2xl shadow-[0_5px_0_0_#B45309]">
+                        <span class="text-2xl">📚</span>
+                        <span>Belajar Huruf Dulu (Kamus Mini 29 Hijaiyah)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3 Kartu Pemilihan Level -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                
+                <!-- Level 1: Pemula (Kelas 1–2) -->
+                <button onclick="startGame('pemula')"
+                    class="btn-3d text-left bg-white hover:bg-emerald-50/70 rounded-3xl p-6 border-2 border-emerald-300 shadow-[0_6px_0_0_#6EE7B7] flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-14 h-14 rounded-2xl bg-emerald-100 flex items-center justify-center text-3xl font-arabic font-bold text-emerald-700 group-hover:scale-110 transition-transform">
+                                ب
+                            </span>
+                            <span class="font-display text-xs font-bold uppercase tracking-wider bg-emerald-500 text-white px-3 py-1 rounded-full">
+                                Level 1 • Pemula
+                            </span>
+                        </div>
+                        <h2 class="font-display font-bold text-2xl text-slate-800 mb-1.5">
+                            Kelas 1 – 2
+                        </h2>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-5">
+                            Mengenal bentuk dan nama 29 huruf Hijaiyah tunggal (Alif sampai Ya) tanpa harakat.
+                        </p>
+                    </div>
+                    <div class="w-full py-2.5 px-4 bg-emerald-500 group-hover:bg-emerald-600 text-white font-display font-bold rounded-2xl text-center transition-colors">
+                        Mulai Kuis ▶
+                    </div>
+                </button>
+
+                <!-- Level 2: Menengah (Kelas 3–4) -->
+                <button onclick="startGame('menengah')"
+                    class="btn-3d text-left bg-white hover:bg-teal-50/70 rounded-3xl p-6 border-2 border-teal-300 shadow-[0_6px_0_0_#5EEAD4] flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-14 h-14 rounded-2xl bg-teal-100 flex items-center justify-center text-3xl font-arabic font-bold text-teal-700 group-hover:scale-110 transition-transform">
+                                بَ
+                            </span>
+                            <span class="font-display text-xs font-bold uppercase tracking-wider bg-teal-500 text-white px-3 py-1 rounded-full">
+                                Level 2 • Menengah
+                            </span>
+                        </div>
+                        <h2 class="font-display font-bold text-2xl text-slate-800 mb-1.5">
+                            Kelas 3 – 4
+                        </h2>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-5">
+                            Mengenal huruf Hijaiyah dengan harakat dasar Fathah (a), Kasrah (i), dan Dhammah (u).
+                        </p>
+                    </div>
+                    <div class="w-full py-2.5 px-4 bg-teal-500 group-hover:bg-teal-600 text-white font-display font-bold rounded-2xl text-center transition-colors">
+                        Mulai Kuis ▶
+                    </div>
+                </button>
+
+                <!-- Level 3: Mahir (Kelas 5–6) -->
+                <button onclick="startGame('mahir')"
+                    class="btn-3d text-left bg-white hover:bg-amber-50/70 rounded-3xl p-6 border-2 border-amber-300 shadow-[0_6px_0_0_#FCD34D] flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-14 h-14 rounded-2xl bg-amber-100 flex items-center justify-center text-3xl font-arabic font-bold text-amber-700 group-hover:scale-110 transition-transform">
+                                بٌ
+                            </span>
+                            <span class="font-display text-xs font-bold uppercase tracking-wider bg-amber-500 text-white px-3 py-1 rounded-full">
+                                Level 3 • Mahir
+                            </span>
+                        </div>
+                        <h2 class="font-display font-bold text-2xl text-slate-800 mb-1.5">
+                            Kelas 5 – 6
+                        </h2>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-5">
+                            Harakat Tanwin, Sukun & Tasydid sederhana, serta menebak susunan huruf kata pendek Arab.
+                        </p>
+                    </div>
+                    <div class="w-full py-2.5 px-4 bg-amber-500 group-hover:bg-amber-600 text-white font-display font-bold rounded-2xl text-center transition-colors">
+                        Mulai Kuis ▶
+                    </div>
+                </button>
+
+            </div>
+        </section>
+
+        <!-- =========================================================
+             LAYAR 2: KAMUS MINI 29 HURUF HIJAIYAH
+        ========================================================== -->
+        <section id="screen-dict" class="hidden space-y-5 animate-pop-in">
+            <!-- Header Kamus Mini + Kotak Detail Huruf Aktif -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-lg shadow-emerald-100/70 border-2 border-emerald-200">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="font-display font-bold text-2xl sm:text-3xl text-emerald-900">
+                            📖 Kamus Mini 29 Huruf Hijaiyah
+                        </h2>
+                        <p class="text-slate-600 text-sm sm:text-base font-semibold">
+                            Klik huruf mana saja untuk mendengarkan bunyinya! Urutan dibaca dari <strong>kanan ke kiri</strong>.
+                        </p>
+                    </div>
+                    <button onclick="goToMenu()"
+                        class="btn-3d shrink-0 bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold px-6 py-3 rounded-2xl shadow-[0_4px_0_0_#047857]">
+                        🎮 Mulai Main Kuis
+                    </button>
+                </div>
+
+                <!-- Tab Pemilih Harakat -->
+                <div class="flex flex-wrap gap-2 mb-5" id="dict-tabs">
+                    <button onclick="setDictMode('tunggal')" data-mode="tunggal" class="dict-tab btn-3d px-4 py-2 rounded-xl font-display font-bold text-sm border-2 transition-all">
+                        Tunggal
+                    </button>
+                    <button onclick="setDictMode('fathah')" data-mode="fathah" class="dict-tab btn-3d px-4 py-2 rounded-xl font-display font-bold text-sm border-2 transition-all">
+                        Fathah (a)
+                    </button>
+                    <button onclick="setDictMode('kasrah')" data-mode="kasrah" class="dict-tab btn-3d px-4 py-2 rounded-xl font-display font-bold text-sm border-2 transition-all">
+                        Kasrah (i)
+                    </button>
+                    <button onclick="setDictMode('dhammah')" data-mode="dhammah" class="dict-tab btn-3d px-4 py-2 rounded-xl font-display font-bold text-sm border-2 transition-all">
+                        Dhammah (u)
+                    </button>
+                    <button onclick="setDictMode('tanwin')" data-mode="tanwin" class="dict-tab btn-3d px-4 py-2 rounded-xl font-display font-bold text-sm border-2 transition-all">
+                        Tanwin (an / in / un)
+                    </button>
+                </div>
+
+                <!-- Kotak Detail Huruf yang Dipilih -->
+                <div id="dict-detail" class="bg-emerald-50/80 border-2 border-emerald-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-4 sm:gap-6">
+                        <div id="dict-detail-char" class="arabic-text text-5xl sm:text-6xl font-bold text-emerald-800 bg-white w-24 h-24 rounded-2xl border-2 border-emerald-200 flex items-center justify-center shadow-sm shrink-0">
+                            ا
+                        </div>
+                        <div class="text-center sm:text-left">
+                            <div id="dict-detail-badge" class="inline-block text-xs font-display font-bold bg-amber-100 text-amber-800 px-3 py-0.5 rounded-full mb-1">
+                                Huruf Tunggal
+                            </div>
+                            <h3 id="dict-detail-name" class="font-display font-bold text-2xl sm:text-3xl text-slate-800">
+                                Alif
+                            </h3>
+                            <p id="dict-detail-desc" class="text-slate-600 text-sm sm:text-base font-semibold">
+                                Cara baca: <strong>Alif</strong> (Huruf pertama dalam Hijaiyah)
+                            </p>
+                        </div>
+                    </div>
+                    <button id="btn-dict-speak" onclick="speakSelectedDictLetter()"
+                        class="btn-3d w-full sm:w-auto bg-amber-400 hover:bg-amber-500 text-white font-display font-bold px-6 py-3 rounded-2xl shadow-[0_4px_0_0_#D97706] flex items-center justify-center gap-2">
+                        <span>🔊</span>
+                        <span>Dengarkan</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid 29 Huruf Hijaiyah (RTL: Kanan ke Kiri) -->
+            <div id="dict-grid" dir="rtl" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-7 gap-3">
+                <!-- Diisi secara dinamis oleh JavaScript -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             LAYAR 3: GAMEPLAY INTERAKTIF (10 SOAL ACAK)
+        ========================================================== -->
+        <section id="screen-game" class="hidden space-y-5">
+            <!-- Bar Progres & Skor -->
+            <div class="bg-white rounded-3xl p-4 shadow-md shadow-emerald-100 border-2 border-emerald-100 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span id="game-level-badge" class="font-display font-bold text-xs sm:text-sm bg-emerald-100 text-emerald-800 px-3.5 py-1.5 rounded-full">
+                        Level 1 • Pemula
+                    </span>
+                </div>
+
+                <!-- Progres Soal -->
+                <div class="flex-1 min-w-[160px] max-w-xs mx-auto">
+                    <div class="flex justify-between items-center text-xs sm:text-sm font-bold text-slate-600 mb-1.5">
+                        <span>Progres Kuis</span>
+                        <span id="game-progress-text" class="text-emerald-700">Soal 1 dari 10</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-emerald-100 rounded-full overflow-hidden p-0.5">
+                        <div id="game-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-500" style="width: 10%;"></div>
+                    </div>
+                </div>
+
+                <!-- Skor Sementara -->
+                <div class="bg-amber-100 border-2 border-amber-300 text-amber-800 font-display font-bold px-4 py-1.5 rounded-2xl flex items-center gap-1.5 text-sm sm:text-base">
+                    <span>⭐</span>
+                    <span id="game-score">0</span>
+                    <span class="text-xs font-body font-bold text-amber-700">Poin</span>
+                </div>
+            </div>
+
+            <!-- Kartu Soal Utama -->
+            <div id="question-card" class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-emerald-100/70 border-2 border-emerald-100 animate-pop-in">
+                
+                <!-- Teks Pertanyaan -->
+                <h2 id="question-prompt" class="font-display font-bold text-xl sm:text-2xl text-slate-800 text-center mb-5">
+                    Memuat soal...
+                </h2>
+
+                <!-- Area Tampilan Huruf/Kata Arab Besar (jika soal menampilkan Arab di atas) -->
+                <div id="question-display-wrap" class="hidden flex flex-col items-center justify-center mb-6">
+                    <div class="bg-emerald-50/90 border-2 border-dashed border-emerald-300 rounded-3xl px-8 sm:px-14 py-4 sm:py-5 mb-3 flex items-center justify-center min-w-[180px]">
+                        <div id="question-arabic-display" class="arabic-text text-6xl sm:text-7xl font-bold text-emerald-900 select-none">
+                            ب
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tombol Dengarkan Suara -->
+                <div class="flex justify-center mb-6">
+                    <button id="btn-listen" onclick="speakCurrentQuestion()"
+                        class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 rounded-2xl px-6 py-2.5 shadow-[0_4px_0_0_#FCD34D] font-display font-bold text-sm sm:text-base flex items-center gap-2.5">
+                        <span id="listen-icon" class="text-xl">🔊</span>
+                        <span id="listen-text">Dengarkan Suara</span>
+                        <span id="listen-wave" class="hidden sound-wave items-center gap-1 text-amber-700 ml-1">
+                            <span></span><span></span><span></span>
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Grid 4 Pilihan Jawaban -->
+                <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                    <!-- Tombol pilihan diisi via JS -->
+                </div>
+
+                <!-- Panel Umpan Balik Positif & Edukatif -->
+                <div id="feedback-box" class="hidden mt-6 rounded-2xl p-5 border-2 animate-pop-in">
+                    <div class="flex items-start gap-3.5">
+                        <div id="feedback-icon" class="text-3xl sm:text-4xl shrink-0">🌟</div>
+                        <div class="flex-1">
+                            <h3 id="feedback-title" class="font-display font-bold text-lg sm:text-xl mb-1">
+                                MasyaAllah, Betul!
+                            </h3>
+                            <p id="feedback-explanation" class="text-sm sm:text-base font-semibold leading-relaxed">
+                                Penjelasan singkat akan muncul di sini.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button id="btn-next" onclick="nextQuestion()"
+                            class="btn-3d w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-base sm:text-lg px-8 py-3 rounded-2xl shadow-[0_5px_0_0_#047857]">
+                            Soal Berikutnya ➡
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             LAYAR 4: HASIL AKHIR (BERSIH TANPA LOGO GANDA)
+        ========================================================== -->
+        <section id="screen-result" class="hidden">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl shadow-emerald-100 border-2 border-emerald-200 text-center animate-pop-in max-w-2xl mx-auto">
+                
+                <div id="result-badge" class="inline-block bg-amber-100 text-amber-800 font-display font-bold text-sm sm:text-base px-5 py-1.5 rounded-full border-2 border-amber-300 mb-5">
+                    🏅 Bintang Hijaiyah Madani!
+                </div>
+
+                <!-- 3 Bintang Emas Besar -->
+                <div id="result-stars" class="flex items-center justify-center gap-3 sm:gap-5 mb-5">
+                    <!-- Dirender via JS -->
+                </div>
+
+                <h2 id="result-title" class="font-display font-bold text-2xl sm:text-4xl text-emerald-900 mb-2">
+                    MasyaAllah, Hebat Sekali!
+                </h2>
+                <p id="result-message" class="text-slate-600 text-base sm:text-lg font-semibold mb-7 max-w-md mx-auto">
+                    Kamu Bintang Hijaiyah Madani!
+                </p>
+
+                <!-- Ringkasan Skor -->
+                <div class="grid grid-cols-2 gap-4 max-w-md mx-auto mb-8">
+                    <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4">
+                        <div class="text-xs sm:text-sm font-bold text-emerald-700 uppercase tracking-wide mb-1">Skor Akhir</div>
+                        <div id="result-score" class="font-display font-bold text-3xl sm:text-4xl text-emerald-800">100 / 100</div>
+                    </div>
+                    <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+                        <div class="text-xs sm:text-sm font-bold text-amber-700 uppercase tracking-wide mb-1">Jawaban Benar</div>
+                        <div id="result-correct" class="font-display font-bold text-3xl sm:text-4xl text-amber-800">10 / 10</div>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+                    <button onclick="replayLevel()"
+                        class="btn-3d w-full sm:w-auto flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-base sm:text-lg px-6 py-3.5 rounded-2xl shadow-[0_5px_0_0_#047857]">
+                        🔄 Main Lagi
+                    </button>
+                    <button onclick="openDictionary()"
+                        class="btn-3d w-full sm:w-auto flex-1 bg-amber-400 hover:bg-amber-500 text-white font-display font-bold text-base sm:text-lg px-6 py-3.5 rounded-2xl shadow-[0_5px_0_0_#D97706]">
+                        📖 Buka Kamus Mini
+                    </button>
+                    <button onclick="goToMenu()"
+                        class="btn-3d w-full sm:w-auto flex-1 bg-teal-500 hover:bg-teal-600 text-white font-display font-bold text-base sm:text-lg px-6 py-3.5 rounded-2xl shadow-[0_5px_0_0_#0F766E]">
+                        🏠 Ganti Level
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Sederhana -->
+    <footer class="w-full text-center py-4 text-xs sm:text-sm text-slate-500 font-semibold z-10">
+        © 2026 Bimbel Madani • Zona Hijaiyah
+    </footer>
+
+    <!-- Modal Konfirmasi Keluar (Pengganti confirm() bawaan browser) -->
+    <div id="exit-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-7 max-w-sm w-full shadow-2xl border-2 border-emerald-100 text-center animate-pop-in">
+            <div class="text-4xl mb-3">🤔</div>
+            <h3 class="font-display font-bold text-xl text-slate-800 mb-2">Kembali ke Menu Utama?</h3>
+            <p class="text-slate-600 text-sm font-semibold mb-6">
+                Kuis Hijaiyah di sesi ini belum selesai. Yakin ingin keluar dan ganti level?
+            </p>
+            <div class="flex gap-3">
+                <button onclick="closeExitModal()"
+                    class="btn-3d flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-bold py-3 rounded-2xl shadow-[0_4px_0_0_#CBD5E1]">
+                    Lanjut Main
+                </button>
+                <button onclick="confirmExitToMenu()"
+                    class="btn-3d flex-1 bg-amber-400 hover:bg-amber-500 text-white font-display font-bold py-3 rounded-2xl shadow-[0_4px_0_0_#D97706]">
+                    Ya, Keluar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         LOGIKA JAVASCRIPT, DATA 29 HURUF HIJAIYAH, & BANK SOAL BIMBEL MADANI
+    ========================================================================== -->
+    <script>
+        /* =========================================================================
+         * 1. DATA_HIJAIYAH (29 HURUF LENGKAP: ALIF SAMPAI YA TERMASUK HAMZAH)
+         * =========================================================================
+         * Guru/Admin Bimbel Madani dapat dengan mudah menyesuaikan pelafalan
+         * atau contoh huruf di sini.
+         * Harakat Unicode:
+         * - Fathah     : \u064E (ـَ)
+         * - Kasrah     : \u0650 (ـِ)
+         * - Dhammah    : \u064F (ـُ)
+         * - Fathatain  : \u064B (ـً)
+         * - Kasratain  : \u064D (ـٍ)
+         * - Dhammatain : \u064C (ـٌ)
+         * ========================================================================= */
+        const DATA_HIJAIYAH = [
+            { char: "ا", nama: "Alif",    fathah: "أَ",  bunyiFathah: "A",    kasrah: "إِ",  bunyiKasrah: "I",    dhammah: "أُ",  bunyiDhammah: "U",    fathatain: "أً",  bunyiFathatain: "An",    kasratain: "إٍ",  bunyiKasratain: "In",    dhammatain: "أٌ",  bunyiDhammatain: "Un" },
+            { char: "ب", nama: "Ba",      fathah: "بَ",  bunyiFathah: "Ba",   kasrah: "بِ",  bunyiKasrah: "Bi",   dhammah: "بُ",  bunyiDhammah: "Bu",   fathatain: "بًا", bunyiFathatain: "Ban",   kasratain: "بٍ",  bunyiKasratain: "Bin",   dhammatain: "بٌ",  bunyiDhammatain: "Bun" },
+            { char: "ت", nama: "Ta",      fathah: "تَ",  bunyiFathah: "Ta",   kasrah: "تِ",  bunyiKasrah: "Ti",   dhammah: "تُ",  bunyiDhammah: "Tu",   fathatain: "تًا", bunyiFathatain: "Tan",   kasratain: "تٍ",  bunyiKasratain: "Tin",   dhammatain: "تٌ",  bunyiDhammatain: "Tun" },
+            { char: "ث", nama: "Tsa",     fathah: "ثَ",  bunyiFathah: "Tsa",  kasrah: "ثِ",  bunyiKasrah: "Tsi",  dhammah: "ثُ",  bunyiDhammah: "Tsu",  fathatain: "ثًا", bunyiFathatain: "Tsan",  kasratain: "ثٍ",  bunyiKasratain: "Tsin",  dhammatain: "ثٌ",  bunyiDhammatain: "Tsun" },
+            { char: "ج", nama: "Jim",     fathah: "جَ",  bunyiFathah: "Ja",   kasrah: "جِ",  bunyiKasrah: "Ji",   dhammah: "جُ",  bunyiDhammah: "Ju",   fathatain: "جًا", bunyiFathatain: "Jan",   kasratain: "جٍ",  bunyiKasratain: "Jin",   dhammatain: "جٌ",  bunyiDhammatain: "Jun" },
+            { char: "ح", nama: "Ha",      fathah: "حَ",  bunyiFathah: "Ha",   kasrah: "حِ",  bunyiKasrah: "Hi",   dhammah: "حُ",  bunyiDhammah: "Hu",   fathatain: "حًا", bunyiFathatain: "Han",   kasratain: "حٍ",  bunyiKasratain: "Hin",   dhammatain: "حٌ",  bunyiDhammatain: "Hun" },
+            { char: "خ", nama: "Kho",     fathah: "خَ",  bunyiFathah: "Kho",  kasrah: "خِ",  bunyiKasrah: "Khi",  dhammah: "خُ",  bunyiDhammah: "Khu",  fathatain: "خًا", bunyiFathatain: "Khon",  kasratain: "خٍ",  bunyiKasratain: "Khin",  dhammatain: "خٌ",  bunyiDhammatain: "Khun" },
+            { char: "د", nama: "Dal",     fathah: "دَ",  bunyiFathah: "Da",   kasrah: "دِ",  bunyiKasrah: "Di",   dhammah: "دُ",  bunyiDhammah: "Du",   fathatain: "دًا", bunyiFathatain: "Dan",   kasratain: "دٍ",  bunyiKasratain: "Din",   dhammatain: "دٌ",  bunyiDhammatain: "Dun" },
+            { char: "ذ", nama: "Dzal",    fathah: "ذَ",  bunyiFathah: "Dza",  kasrah: "ذِ",  bunyiKasrah: "Dzi",  dhammah: "ذُ",  bunyiDhammah: "Dzu",  fathatain: "ذًا", bunyiFathatain: "Dzan",  kasratain: "ذٍ",  bunyiKasratain: "Dzin",  dhammatain: "ذٌ",  bunyiDhammatain: "Dzun" },
+            { char: "ر", nama: "Ra",      fathah: "رَ",  bunyiFathah: "Ra",   kasrah: "رِ",  bunyiKasrah: "Ri",   dhammah: "رُ",  bunyiDhammah: "Ru",   fathatain: "رًا", bunyiFathatain: "Ran",   kasratain: "رٍ",  bunyiKasratain: "Rin",   dhammatain: "رٌ",  bunyiDhammatain: "Run" },
+            { char: "ز", nama: "Zai",     fathah: "زَ",  bunyiFathah: "Za",   kasrah: "زِ",  bunyiKasrah: "Zi",   dhammah: "زُ",  bunyiDhammah: "Zu",   fathatain: "زًا", bunyiFathatain: "Zan",   kasratain: "زٍ",  bunyiKasratain: "Zin",   dhammatain: "زٌ",  bunyiDhammatain: "Zun" },
+            { char: "س", nama: "Sin",     fathah: "سَ",  bunyiFathah: "Sa",   kasrah: "سِ",  bunyiKasrah: "Si",   dhammah: "سُ",  bunyiDhammah: "Su",   fathatain: "سًا", bunyiFathatain: "San",   kasratain: "سٍ",  bunyiKasratain: "Sin",   dhammatain: "سٌ",  bunyiDhammatain: "Sun" },
+            { char: "ش", nama: "Syin",    fathah: "شَ",  bunyiFathah: "Sya",  kasrah: "شِ",  bunyiKasrah: "Syi",  dhammah: "شُ",  bunyiDhammah: "Syu",  fathatain: "شًا", bunyiFathatain: "Syan",  kasratain: "شٍ",  bunyiKasratain: "Syin",  dhammatain: "شٌ",  bunyiDhammatain: "Syun" },
+            { char: "ص", nama: "Shad",    fathah: "صَ",  bunyiFathah: "Sha",  kasrah: "صِ",  bunyiKasrah: "Shi",  dhammah: "صُ",  bunyiDhammah: "Shu",  fathatain: "صًا", bunyiFathatain: "Shan",  kasratain: "صٍ",  bunyiKasratain: "Shin",  dhammatain: "صٌ",  bunyiDhammatain: "Shun" },
+            { char: "ض", nama: "Dhad",    fathah: "ضَ",  bunyiFathah: "Dha",  kasrah: "ضِ",  bunyiKasrah: "Dhi",  dhammah: "ضُ",  bunyiDhammah: "Dhu",  fathatain: "ضًا", bunyiFathatain: "Dhan",  kasratain: "ضٍ",  bunyiKasratain: "Dhin",  dhammatain: "ضٌ",  bunyiDhammatain: "Dhun" },
+            { char: "ط", nama: "Tha",     fathah: "طَ",  bunyiFathah: "Tha",  kasrah: "طِ",  bunyiKasrah: "Thi",  dhammah: "طُ",  bunyiDhammah: "Thu",  fathatain: "طًا", bunyiFathatain: "Than",  kasratain: "طٍ",  bunyiKasratain: "Thin",  dhammatain: "طٌ",  bunyiDhammatain: "Thun" },
+            { char: "ظ", nama: "Zha",     fathah: "ظَ",  bunyiFathah: "Zha",  kasrah: "ظِ",  bunyiKasrah: "Zhi",  dhammah: "ظُ",  bunyiDhammah: "Zhu",  fathatain: "ظًا", bunyiFathatain: "Zhan",  kasratain: "ظٍ",  bunyiKasratain: "Zhin",  dhammatain: "ظٌ",  bunyiDhammatain: "Zhun" },
+            { char: "ع", nama: "'Ain",    fathah: "عَ",  bunyiFathah: "'A",   kasrah: "عِ",  bunyiKasrah: "'I",   dhammah: "عُ",  bunyiDhammah: "'U",   fathatain: "عًا", bunyiFathatain: "'An",   kasratain: "عٍ",  bunyiKasratain: "'In",   dhammatain: "عٌ",  bunyiDhammatain: "'Un" },
+            { char: "غ", nama: "Ghain",   fathah: "غَ",  bunyiFathah: "Gha",  kasrah: "غِ",  bunyiKasrah: "Ghi",  dhammah: "غُ",  bunyiDhammah: "Ghu",  fathatain: "غًا", bunyiFathatain: "Ghan",  kasratain: "غٍ",  bunyiKasratain: "Ghin",  dhammatain: "غٌ",  bunyiDhammatain: "Ghun" },
+            { char: "ف", nama: "Fa",      fathah: "فَ",  bunyiFathah: "Fa",   kasrah: "فِ",  bunyiKasrah: "Fi",   dhammah: "فُ",  bunyiDhammah: "Fu",   fathatain: "فًا", bunyiFathatain: "Fan",   kasratain: "فٍ",  bunyiKasratain: "Fin",   dhammatain: "فٌ",  bunyiDhammatain: "Fun" },
+            { char: "ق", nama: "Qaf",     fathah: "قَ",  bunyiFathah: "Qa",   kasrah: "قِ",  bunyiKasrah: "Qi",   dhammah: "قُ",  bunyiDhammah: "Qu",   fathatain: "قًا", bunyiFathatain: "Qan",   kasratain: "قٍ",  bunyiKasratain: "Qin",   dhammatain: "قٌ",  bunyiDhammatain: "Qun" },
+            { char: "ك", nama: "Kaf",     fathah: "كَ",  bunyiFathah: "Ka",   kasrah: "كِ",  bunyiKasrah: "Ki",   dhammah: "كُ",  bunyiDhammah: "Ku",   fathatain: "كًا", bunyiFathatain: "Kan",   kasratain: "كٍ",  bunyiKasratain: "Kin",   dhammatain: "كٌ",  bunyiDhammatain: "Kun" },
+            { char: "ل", nama: "Lam",     fathah: "لَ",  bunyiFathah: "La",   kasrah: "لِ",  bunyiKasrah: "Li",   dhammah: "لُ",  bunyiDhammah: "Lu",   fathatain: "لًا", bunyiFathatain: "Lan",   kasratain: "لٍ",  bunyiKasratain: "Lin",   dhammatain: "لٌ",  bunyiDhammatain: "Lun" },
+            { char: "م", nama: "Mim",     fathah: "مَ",  bunyiFathah: "Ma",   kasrah: "مِ",  bunyiKasrah: "Mi",   dhammah: "مُ",  bunyiDhammah: "Mu",   fathatain: "مًا", bunyiFathatain: "Man",   kasratain: "مٍ",  bunyiKasratain: "Min",   dhammatain: "مٌ",  bunyiDhammatain: "Mun" },
+            { char: "ن", nama: "Nun",     fathah: "نَ",  bunyiFathah: "Na",   kasrah: "نِ",  bunyiKasrah: "Ni",   dhammah: "نُ",  bunyiDhammah: "Nu",   fathatain: "نًا", bunyiFathatain: "Nan",   kasratain: "نٍ",  bunyiKasratain: "Nin",   dhammatain: "نٌ",  bunyiDhammatain: "Nun" },
+            { char: "و", nama: "Wau",     fathah: "وَ",  bunyiFathah: "Wa",   kasrah: "وِ",  bunyiKasrah: "Wi",   dhammah: "وُ",  bunyiDhammah: "Wu",   fathatain: "وًا", bunyiFathatain: "Wan",   kasratain: "وٍ",  bunyiKasratain: "Win",   dhammatain: "وٌ",  bunyiDhammatain: "Wun" },
+            { char: "ه", nama: "Ha (Besar)", fathah: "هَ", bunyiFathah: "Ha", kasrah: "هِ",  bunyiKasrah: "Hi",   dhammah: "هُ",  bunyiDhammah: "Hu",   fathatain: "هًا", bunyiFathatain: "Han",   kasratain: "هٍ",  bunyiKasratain: "Hin",   dhammatain: "هٌ",  bunyiDhammatain: "Hun" },
+            { char: "ء", nama: "Hamzah",  fathah: "أَ",  bunyiFathah: "A",    kasrah: "إِ",  bunyiKasrah: "I",    dhammah: "أُ",  bunyiDhammah: "U",    fathatain: "ءً",  bunyiFathatain: "An",    kasratain: "ءٍ",  bunyiKasratain: "In",    dhammatain: "ءٌ",  bunyiDhammatain: "Un" },
+            { char: "ي", nama: "Ya",      fathah: "يَ",  bunyiFathah: "Ya",   kasrah: "يِ",  bunyiKasrah: "Yi",   dhammah: "يُ",  bunyiDhammah: "Yu",   fathatain: "يًا", bunyiFathatain: "Yan",   kasratain: "يٍ",  bunyiKasratain: "Yin",   dhammatain: "يٌ",  bunyiDhammatain: "Yun" }
+        ];
+
+        /* =========================================================================
+         * 2. BANK_SOAL_LEVEL_3 (MAHIR - KELAS 5–6)
+         * =========================================================================
+         * Berisi soal Tanwin, Sukun/Tasydid sederhana, dan susunan huruf kata Arab.
+         * Format tiap soal:
+         * - prompt        : Pertanyaan yang tampil di layar
+         * - displayArabic : Kata/huruf Arab besar di tengah layar
+         * - speakAr       : Teks Arab yang dibacakan oleh Web Speech API (ar-SA)
+         * - speakId       : Pelafalan bahasa Indonesia (fallback jika voice Arab tidak tersedia)
+         * - options       : Array 4 pilihan jawaban (unik)
+         * - isArabicOpt   : true jika pilihan jawaban berupa huruf Arab (diperbesar & RTL)
+         * - correctIndex  : Indeks jawaban benar (0..3)
+         * - explanation   : Penjelasan singkat & ramah anak
+         * ========================================================================= */
+        const BANK_SOAL_LEVEL_3 = [
+            {
+                prompt: "Bagaimana cara membaca kata pendek berharakat Sukun ini?",
+                displayArabic: "أَبْ",
+                speakAr: "أَبْ",
+                speakId: "Ab",
+                options: ["Ab", "Ba", "Ib", "Ub"],
+                isArabicOpt: false,
+                correctIndex: 0,
+                explanation: "Alif berharakat Fathah (A) bertemu Ba berharakat Sukun (mati), sehingga dibaca 'Ab'."
+            },
+            {
+                prompt: "Bagaimana cara membaca kata berharakat Sukun di atas?",
+                displayArabic: "مَنْ",
+                speakAr: "مَنْ",
+                speakId: "Man",
+                options: ["Min", "Man", "Mun", "Nam"],
+                isArabicOpt: false,
+                correctIndex: 1,
+                explanation: "Mim Fathah (Ma) bertemu Nun Sukun (n mati), sehingga dibaca 'Man'."
+            },
+            {
+                prompt: "Kata ini memiliki tanda Tasydid (ّ) yang dibaca dobel/tekan. Bagaimana bunyinya?",
+                displayArabic: "رَبٌّ",
+                speakAr: "رَبٌّ",
+                speakId: "Rabbun",
+                options: ["Rabun", "Rabbun", "Rabban", "Rabbin"],
+                isArabicOpt: false,
+                correctIndex: 1,
+                explanation: "Ra Fathah (Ra) + Ba bertasydid & Dhammatain (bbun), sehingga dibaca 'Rabbun'."
+            },
+            {
+                prompt: "Bagaimana cara membaca kata benda Arab berharakat Dhammatain ini?",
+                displayArabic: "قَلَمٌ",
+                speakAr: "قَلَمٌ",
+                speakId: "Qalamun",
+                options: ["Qalaman", "Qalamin", "Qalamun", "Kalamun"],
+                isArabicOpt: false,
+                correctIndex: 2,
+                explanation: "Qaf (Qa) + Lam (la) + Mim Dhammatain (mun) dibaca 'Qalamun' (artinya: pena)."
+            },
+            {
+                prompt: "Bagaimana cara membaca kata pendek berikut ini?",
+                displayArabic: "كِتَابٌ",
+                speakAr: "كِتَابٌ",
+                speakId: "Kitabun",
+                options: ["Kitabun", "Kataba", "Kitaban", "Kutubun"],
+                isArabicOpt: false,
+                correctIndex: 0,
+                explanation: "Kaf Kasrah (Ki) + Ta panjang (taa) + Ba Dhammatain (bun) dibaca 'Kitabun' (artinya: buku)."
+            },
+            {
+                prompt: "Perhatikan tanda Sukun pada huruf Ya! Bagaimana bunyi kata ini?",
+                displayArabic: "بَيْتٌ",
+                speakAr: "بَيْتٌ",
+                speakId: "Baitun",
+                options: ["Bayatun", "Baitun", "Bitun", "Baitan"],
+                isArabicOpt: false,
+                correctIndex: 1,
+                explanation: "Ba Fathah + Ya Sukun (Bai) + Ta Dhammatain (tun) dibaca 'Baitun' (artinya: rumah)."
+            },
+            {
+                prompt: "Kata di atas tersusun dari huruf Hijaiyah apa saja (urutan kanan ke kiri)?",
+                displayArabic: "كَتَبَ",
+                speakAr: "كَتَبَ",
+                speakId: "Kataba",
+                options: ["ك - ت - ب", "ك - ن - ب", "ل - ت - ب", "ق - ت - ب"],
+                isArabicOpt: true,
+                correctIndex: 0,
+                explanation: "Kata كَتَبَ (Kataba) tersusun dari huruf Kaf (ك), Ta (ت), dan Ba (ب)."
+            },
+            {
+                prompt: "Huruf tunggal apa saja yang menyusun kata pendek di atas?",
+                displayArabic: "قَرَأَ",
+                speakAr: "قَرَأَ",
+                speakId: "Qara-a",
+                options: ["ف - ر - أ", "ق - ز - أ", "ق - ر - أ", "ق - د - أ"],
+                isArabicOpt: true,
+                correctIndex: 2,
+                explanation: "Kata قَرَأَ (Qara'a, artinya membaca) tersusun dari huruf Qaf (ق), Ra (ر), dan Alif Hamzah (أ)."
+            },
+            {
+                prompt: "Huruf apa saja yang menyusun kata di atas (dari kanan ke kiri)?",
+                displayArabic: "جَلَسَ",
+                speakAr: "جَلَسَ",
+                speakId: "Jalasa",
+                options: ["ح - ل - س", "ج - ل - س", "ج - ك - س", "خ - ل - ش"],
+                isArabicOpt: true,
+                correctIndex: 1,
+                explanation: "Kata جَلَسَ (Jalasa, artinya duduk) tersusun dari huruf Jim (ج), Lam (ل), dan Sin (س)."
+            },
+            {
+                prompt: "Bagaimana bunyi huruf berharakat Fathatain (tanwin atas) ini?",
+                displayArabic: "بًا",
+                speakAr: "بًا",
+                speakId: "Ban",
+                options: ["Ba", "Ban", "Bin", "Bun"],
+                isArabicOpt: false,
+                correctIndex: 1,
+                explanation: "Dua garis di atas disebut Fathatain (berbunyi 'an'). Huruf Ba + Fathatain dibaca 'Ban'."
+            },
+            {
+                prompt: "Bagaimana bunyi huruf berharakat Kasratain (tanwin bawah) ini?",
+                displayArabic: "مٍ",
+                speakAr: "مٍ",
+                speakId: "Min",
+                options: ["Man", "Min", "Mun", "Mi"],
+                isArabicOpt: false,
+                correctIndex: 1,
+                explanation: "Dua garis di bawah disebut Kasratain (berbunyi 'in'). Huruf Mim + Kasratain dibaca 'Min'."
+            },
+            {
+                prompt: "Kata pendek ini tersusun dari huruf Hijaiyah apa saja?",
+                displayArabic: "ذَهَبَ",
+                speakAr: "ذَهَبَ",
+                speakId: "Dzahaba",
+                options: ["د - ه - ب", "ذ - ه - ب", "ز - ه - ب", "ذ - م - ب"],
+                isArabicOpt: true,
+                correctIndex: 1,
+                explanation: "Kata ذَهَبَ (Dzahaba, artinya pergi) tersusun dari huruf Dzal (ذ), Ha besar (ه), dan Ba (ب)."
+            }
+        ];
+
+        const SOAL_PER_SESI = 10;
+
+        const LEVEL_META = {
+            pemula:   { label: "Level 1 • Kelas 1–2 (Pemula)",   badgeClass: "bg-emerald-100 text-emerald-800" },
+            menengah: { label: "Level 2 • Kelas 3–4 (Menengah)", badgeClass: "bg-teal-100 text-teal-800" },
+            mahir:    { label: "Level 3 • Kelas 5–6 (Mahir)",    badgeClass: "bg-amber-100 text-amber-800" }
+        };
+
+        /* =========================================================================
+         * 3. STATE PERMAINAN & KAMUS MINI
+         * ========================================================================= */
+        let currentLevel = null;
+        let sessionQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let correctCount = 0;
+        let isAnswered = false;
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        // State Kamus Mini
+        let dictMode = 'tunggal'; // 'tunggal' | 'fathah' | 'kasrah' | 'dhammah' | 'tanwin'
+        let selectedDictIndex = 0;
+
+        /* =========================================================================
+         * 4. SISTEM AUDIO (WEB AUDIO API + WEB SPEECH API AMAN)
+         * ========================================================================= */
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, duration, type = 'sine', offset = 0, vol = 0.14) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                const now = audioCtx.currentTime + offset;
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + duration);
+            } catch (e) {}
+        }
+
+        function playSFX(type) {
+            if (!soundEnabled) return;
+            if (type === 'click') {
+                playTone(540, 0.07, 'sine', 0, 0.09);
+            } else if (type === 'correct') {
+                playTone(523.25, 0.13, 'triangle', 0, 0.16);
+                playTone(659.25, 0.13, 'triangle', 0.1, 0.16);
+                playTone(783.99, 0.25, 'triangle', 0.2, 0.18);
+            } else if (type === 'wrong') {
+                playTone(320, 0.16, 'sine', 0, 0.11);
+                playTone(265, 0.22, 'sine', 0.14, 0.11);
+            } else if (type === 'win') {
+                playTone(523.25, 0.14, 'triangle', 0, 0.16);
+                playTone(659.25, 0.14, 'triangle', 0.12, 0.16);
+                playTone(783.99, 0.14, 'triangle', 0.24, 0.16);
+                playTone(1046.50, 0.45, 'triangle', 0.36, 0.2);
+            }
+        }
+
+        // Web Speech API dengan fallback mulus (ar-SA -> id-ID)
+        function speakHijaiyah(arabicText, fallbackIndonesianText, onStartCb, onEndCb) {
+            if (!soundEnabled) return;
+            playSFX('click');
+
+            if (!('speechSynthesis' in window)) {
+                if (onEndCb) onEndCb();
+                return;
+            }
+
+            try {
+                window.speechSynthesis.cancel();
+                const voices = window.speechSynthesis.getVoices() || [];
+                const arVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
+                const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('id'));
+
+                const utter = new SpeechSynthesisUtterance();
+                if (arVoice && arabicText) {
+                    utter.voice = arVoice;
+                    utter.lang = arVoice.lang;
+                    utter.text = arabicText;
+                    utter.rate = 0.78;
+                } else {
+                    if (idVoice) utter.voice = idVoice;
+                    utter.lang = 'id-ID';
+                    utter.text = fallbackIndonesianText || arabicText;
+                    utter.rate = 0.88;
+                }
+
+                utter.onstart = () => { if (onStartCb) onStartCb(); };
+                utter.onend = () => { if (onEndCb) onEndCb(); };
+                utter.onerror = () => { if (onEndCb) onEndCb(); };
+
+                window.speechSynthesis.speak(utter);
+            } catch (e) {
+                if (onEndCb) onEndCb();
+            }
+        }
+
+        // Preload voices pada browser tertentu
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => {
+                window.speechSynthesis.getVoices();
+            };
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const label = document.getElementById('sound-label');
+            if (soundEnabled) {
+                icon.textContent = '🔊';
+                label.textContent = 'Suara: ON';
+                playSFX('click');
+            } else {
+                icon.textContent = '🔇';
+                label.textContent = 'Suara: OFF';
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            }
+        }
+
+        /* =========================================================================
+         * 5. NAVIGASI LAYAR
+         * ========================================================================= */
+        function showScreen(screenId) {
+            ['screen-menu', 'screen-dict', 'screen-game', 'screen-result'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+
+            const btnMenu = document.getElementById('btn-header-menu');
+            if (screenId === 'screen-game' || screenId === 'screen-dict') {
+                btnMenu.classList.remove('hidden');
+            } else {
+                btnMenu.classList.add('hidden');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handleLogoClick() {
+            const inGame = !document.getElementById('screen-game').classList.contains('hidden');
+            if (inGame) {
+                openExitModal();
+            } else {
+                goToMenu();
+            }
+        }
+
+        function handleBackToMenu() {
+            const inGame = !document.getElementById('screen-game').classList.contains('hidden');
+            if (inGame) {
+                openExitModal();
+            } else {
+                goToMenu();
+            }
+        }
+
+        function goToMenu() {
+            playSFX('click');
+            stopConfetti();
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            showScreen('screen-menu');
+        }
+
+        /* =========================================================================
+         * 6. KAMUS MINI 29 HURUF HIJAIYAH
+         * ========================================================================= */
+        function openDictionary() {
+            playSFX('click');
+            stopConfetti();
+            showScreen('screen-dict');
+            setDictMode(dictMode);
+        }
+
+        function setDictMode(mode) {
+            dictMode = mode;
+            playSFX('click');
+
+            // Update gaya tab aktif
+            document.querySelectorAll('.dict-tab').forEach(tab => {
+                const isActive = tab.dataset.mode === mode;
+                if (isActive) {
+                    tab.className = 'dict-tab btn-3d px-4 py-2 rounded-xl font-display font-bold text-sm border-2 bg-emerald-500 text-white border-emerald-600 shadow-[0_3px_0_0_#047857]';
+                } else {
+                    tab.className = 'dict-tab btn-3d px-4 py-2 rounded-xl font-display font-bold text-sm border-2 bg-white hover:bg-emerald-50 text-slate-700 border-emerald-200 shadow-[0_3px_0_0_#A7F3D0]';
+                }
+            });
+
+            renderDictGrid();
+            selectDictLetter(selectedDictIndex, false);
+        }
+
+        function getDictLetterDisplay(item, mode) {
+            if (mode === 'tunggal') {
+                return { arabic: item.char, reading: item.nama, badge: 'Huruf Tunggal', desc: `Nama huruf: ${item.nama}` };
+            } else if (mode === 'fathah') {
+                return { arabic: item.fathah, reading: item.bunyiFathah, badge: 'Harakat Fathah (a)', desc: `Garis di atas dibaca "${item.bunyiFathah}"` };
+            } else if (mode === 'kasrah') {
+                return { arabic: item.kasrah, reading: item.bunyiKasrah, badge: 'Harakat Kasrah (i)', desc: `Garis di bawah dibaca "${item.bunyiKasrah}"` };
+            } else if (mode === 'dhammah') {
+                return { arabic: item.dhammah, reading: item.bunyiDhammah, badge: 'Harakat Dhammah (u)', desc: `Tanda seperti wau kecil di atas dibaca "${item.bunyiDhammah}"` };
+            } else {
+                return {
+                    arabic: item.fathatain,
+                    reading: `${item.bunyiFathatain} • ${item.bunyiKasratain} • ${item.bunyiDhammatain}`,
+                    badge: 'Harakat Tanwin (an / in / un)',
+                    desc: `Fathatain: ${item.fathatain} (${item.bunyiFathatain}), Kasratain: ${item.kasratain} (${item.bunyiKasratain}), Dhammatain: ${item.dhammatain} (${item.bunyiDhammatain})`
+                };
+            }
+        }
+
+        function renderDictGrid() {
+            const grid = document.getElementById('dict-grid');
+            grid.innerHTML = '';
+
+            DATA_HIJAIYAH.forEach((item, idx) => {
+                const info = getDictLetterDisplay(item, dictMode);
+                const isSelected = idx === selectedDictIndex;
+
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.onclick = () => selectDictLetter(idx, true);
+                card.className = isSelected
+                    ? 'btn-3d bg-emerald-100 border-2 border-emerald-500 rounded-2xl p-3 shadow-[0_4px_0_0_#10B981] flex flex-col items-center justify-center'
+                    : 'btn-3d bg-white hover:bg-emerald-50 border-2 border-emerald-100 rounded-2xl p-3 shadow-[0_4px_0_0_#D1FAE5] flex flex-col items-center justify-center';
+
+                card.innerHTML = `
+                    <span class="arabic-text text-4xl sm:text-5xl font-bold text-emerald-900 leading-none">${info.arabic}</span>
+                    <span class="font-display font-bold text-xs sm:text-sm text-slate-700 mt-1 text-center">${dictMode === 'tanwin' ? item.bunyiFathatain : info.reading}</span>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function selectDictLetter(idx, shouldSpeak) {
+            selectedDictIndex = idx;
+            const item = DATA_HIJAIYAH[idx];
+            const info = getDictLetterDisplay(item, dictMode);
+
+            document.getElementById('dict-detail-char').textContent = info.arabic;
+            document.getElementById('dict-detail-badge').textContent = info.badge;
+            document.getElementById('dict-detail-name').textContent = dictMode === 'tunggal' ? item.nama : `${item.nama} → "${dictMode === 'tanwin' ? item.bunyiFathatain : info.reading}"`;
+            document.getElementById('dict-detail-desc').textContent = info.desc;
+
+            renderDictGrid();
+            if (shouldSpeak) {
+                speakSelectedDictLetter();
+            }
+        }
+
+        function speakSelectedDictLetter() {
+            const item = DATA_HIJAIYAH[selectedDictIndex];
+            const info = getDictLetterDisplay(item, dictMode);
+            const speakId = dictMode === 'tanwin' ? item.bunyiFathatain : info.reading;
+            speakHijaiyah(info.arabic, speakId);
+        }
+
+        /* =========================================================================
+         * 7. GENERATOR SOAL ACAK (TANPA DUPLIKASI PILIHAN)
+         * ========================================================================= */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function generateLevel1Questions() {
+            const pool = shuffleArray(DATA_HIJAIYAH).slice(0, SOAL_PER_SESI);
+            return pool.map((target, idx) => {
+                // Ambil 3 pengecoh unik
+                const distractors = shuffleArray(
+                    DATA_HIJAIYAH.filter(h => h.nama !== target.nama)
+                ).slice(0, 3);
+
+                const allChoices = shuffleArray([target, ...distractors]);
+                const correctIndex = allChoices.findIndex(c => c.nama === target.nama);
+
+                // Variasi 2 tipe soal: Tebak nama huruf & Pilih huruf Arab
+                if (idx % 2 === 0) {
+                    return {
+                        prompt: "Apa nama huruf Hijaiyah di atas?",
+                        displayArabic: target.char,
+                        speakAr: target.char,
+                        speakId: target.nama,
+                        options: allChoices.map(c => c.nama),
+                        isArabicOpt: false,
+                        correctIndex,
+                        explanation: `Huruf ${target.char} adalah huruf "${target.nama}".`
+                    };
+                } else {
+                    return {
+                        prompt: `Manakah huruf Hijaiyah "${target.nama}"?`,
+                        displayArabic: null,
+                        speakAr: target.char,
+                        speakId: target.nama,
+                        options: allChoices.map(c => c.char),
+                        isArabicOpt: true,
+                        correctIndex,
+                        explanation: `Huruf "${target.nama}" ditulis seperti ini: ${target.char}.`
+                    };
+                }
+            });
+        }
+
+        function generateLevel2Questions() {
+            const pool = shuffleArray(DATA_HIJAIYAH.filter(h => h.char !== 'ء')).slice(0, SOAL_PER_SESI);
+            const harakatList = [
+                { key: 'fathah',  bunyiKey: 'bunyiFathah',  namaHarakat: 'Fathah',  desc: 'garis di atas yang berbunyi "a"' },
+                { key: 'kasrah',  bunyiKey: 'bunyiKasrah',  namaHarakat: 'Kasrah',  desc: 'garis di bawah yang berbunyi "i"' },
+                { key: 'dhammah', bunyiKey: 'bunyiDhammah', namaHarakat: 'Dhammah', desc: 'tanda seperti wau kecil di atas yang berbunyi "u"' }
+            ];
+
+            return pool.map((target, idx) => {
+                const h = harakatList[idx % 3];
+                const charBerharakat = target[h.key];
+                const bunyiBenar = target[h.bunyiKey];
+
+                // Tipe soal 1: Tebak bunyi latin dari huruf berharakat
+                if (idx % 3 === 0) {
+                    const otherHarakat = harakatList.filter(x => x.key !== h.key).map(x => target[x.bunyiKey]);
+                    const randomOther = DATA_HIJAIYAH.find(x => x.nama !== target.nama && x[h.bunyiKey] !== bunyiBenar)[h.bunyiKey];
+                    const uniqueOptions = shuffleArray([...new Set([bunyiBenar, ...otherHarakat, randomOther])]).slice(0, 4);
+                    // Pastikan bunyiBenar selalu ada
+                    if (!uniqueOptions.includes(bunyiBenar)) uniqueOptions[0] = bunyiBenar;
+                    const finalOpts = shuffleArray(uniqueOptions);
+
+                    return {
+                        prompt: "Bagaimana bunyi huruf berharakat di atas?",
+                        displayArabic: charBerharakat,
+                        speakAr: charBerharakat,
+                        speakId: bunyiBenar,
+                        options: finalOpts,
+                        isArabicOpt: false,
+                        correctIndex: finalOpts.indexOf(bunyiBenar),
+                        explanation: `Huruf ${target.nama} dengan harakat ${h.namaHarakat} (${h.desc}) dibaca "${bunyiBenar}".`
+                    };
+                }
+                // Tipe soal 2: Pilih huruf berharakat yang sesuai bunyi
+                else if (idx % 3 === 1) {
+                    const otherChars = harakatList.filter(x => x.key !== h.key).map(x => target[x.key]);
+                    const extraLetter = DATA_HIJAIYAH.find(x => x.nama !== target.nama && x.char !== 'ء')[h.key];
+                    const finalOpts = shuffleArray([charBerharakat, ...otherChars, extraLetter]);
+
+                    return {
+                        prompt: `Manakah huruf yang dibaca "${bunyiBenar}"?`,
+                        displayArabic: null,
+                        speakAr: charBerharakat,
+                        speakId: bunyiBenar,
+                        options: finalOpts,
+                        isArabicOpt: true,
+                        correctIndex: finalOpts.indexOf(charBerharakat),
+                        explanation: `Bunyi "${bunyiBenar}" ditulis ${charBerharakat} (huruf ${target.nama} berharakat ${h.namaHarakat}).`
+                    };
+                }
+                // Tipe soal 3: Tebak nama harakat
+                else {
+                    const opts = shuffleArray(["Fathah", "Kasrah", "Dhammah", "Sukun"]);
+                    return {
+                        prompt: "Apa nama harakat (tanda baca) pada huruf di atas?",
+                        displayArabic: charBerharakat,
+                        speakAr: charBerharakat,
+                        speakId: `${bunyiBenar}, harakat ${h.namaHarakat}`,
+                        options: opts,
+                        isArabicOpt: false,
+                        correctIndex: opts.indexOf(h.namaHarakat),
+                        explanation: `Tanda baca pada ${charBerharakat} adalah ${h.namaHarakat}, yaitu ${h.desc}.`
+                    };
+                }
+            });
+        }
+
+        function generateLevel3Questions() {
+            return shuffleArray(BANK_SOAL_LEVEL_3).slice(0, SOAL_PER_SESI);
+        }
+
+        /* =========================================================================
+         * 8. ALUR GAMEPLAY INTERAKTIF
+         * ========================================================================= */
+        function startGame(level) {
+            playSFX('click');
+            stopConfetti();
+            currentLevel = level;
+            currentIndex = 0;
+            score = 0;
+            correctCount = 0;
+
+            if (level === 'pemula') sessionQuestions = generateLevel1Questions();
+            else if (level === 'menengah') sessionQuestions = generateLevel2Questions();
+            else sessionQuestions = generateLevel3Questions();
+
+            const badge = document.getElementById('game-level-badge');
+            badge.textContent = LEVEL_META[level].label;
+            badge.className = `font-display font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full ${LEVEL_META[level].badgeClass}`;
+            document.getElementById('game-score').textContent = '0';
+
+            showScreen('screen-game');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            isAnswered = false;
+            const q = sessionQuestions[currentIndex];
+            const total = sessionQuestions.length;
+
+            // Update progres
+            document.getElementById('game-progress-text').textContent = `Soal ${currentIndex + 1} dari ${total}`;
+            document.getElementById('game-progress-bar').style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+            // Animasi ulang kartu soal
+            const card = document.getElementById('question-card');
+            card.classList.remove('animate-pop-in');
+            void card.offsetWidth;
+            card.classList.add('animate-pop-in');
+
+            document.getElementById('question-prompt').textContent = q.prompt;
+
+            // Tampilkan kotak Arab besar jika ada
+            const displayWrap = document.getElementById('question-display-wrap');
+            if (q.displayArabic) {
+                document.getElementById('question-arabic-display').textContent = q.displayArabic;
+                displayWrap.classList.remove('hidden');
+            } else {
+                displayWrap.classList.add('hidden');
+            }
+
+            // Render 4 tombol pilihan jawaban
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `opt-btn-${idx}`;
+                btn.onclick = () => selectAnswer(idx);
+                btn.className = 'btn-3d w-full text-left bg-white hover:bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 sm:p-5 shadow-[0_5px_0_0_#A7F3D0] flex items-center gap-4 transition-all';
+
+                const textClass = q.isArabicOpt
+                    ? 'arabic-text text-3xl sm:text-4xl font-bold text-emerald-900 flex-1 text-center'
+                    : 'font-display font-bold text-slate-800 text-lg sm:text-xl flex-1';
+
+                btn.innerHTML = `
+                    <span class="w-10 h-10 shrink-0 rounded-xl bg-emerald-100 text-emerald-800 font-display font-bold text-lg flex items-center justify-center">
+                        ${letters[idx]}
+                    </span>
+                    <span class="${textClass}">${opt}</span>
+                `;
+                container.appendChild(btn);
+            });
+
+            document.getElementById('feedback-box').classList.add('hidden');
+        }
+
+        function speakCurrentQuestion() {
+            const q = sessionQuestions[currentIndex];
+            if (!q) return;
+            const wave = document.getElementById('listen-wave');
+            speakHijaiyah(
+                q.speakAr,
+                q.speakId,
+                () => { wave.classList.remove('hidden'); wave.classList.add('inline-flex'); },
+                () => { wave.classList.add('hidden'); wave.classList.remove('inline-flex'); }
+            );
+        }
+
+        function selectAnswer(selectedIdx) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = sessionQuestions[currentIndex];
+            const isCorrect = selectedIdx === q.correctIndex;
+
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`opt-btn-${idx}`);
+                btn.disabled = true;
+
+                if (idx === q.correctIndex) {
+                    btn.className = 'w-full text-left bg-emerald-100 border-2 border-emerald-500 rounded-2xl p-4 sm:p-5 shadow-[0_4px_0_0_#10B981] flex items-center gap-4';
+                    btn.querySelector('span:first-child').className = 'w-10 h-10 shrink-0 rounded-xl bg-emerald-500 text-white font-display font-bold text-lg flex items-center justify-center';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.className = 'w-full text-left bg-amber-100 border-2 border-amber-400 rounded-2xl p-4 sm:p-5 shadow-[0_4px_0_0_#F59E0B] flex items-center gap-4';
+                    btn.querySelector('span:first-child').className = 'w-10 h-10 shrink-0 rounded-xl bg-amber-500 text-white font-display font-bold text-lg flex items-center justify-center';
+                } else {
+                    btn.className = 'w-full text-left bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-5 opacity-60 flex items-center gap-4';
+                }
+            });
+
+            const fbBox = document.getElementById('feedback-box');
+            const fbIcon = document.getElementById('feedback-icon');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbExp = document.getElementById('feedback-explanation');
+            const btnNext = document.getElementById('btn-next');
+
+            if (isCorrect) {
+                score += 10;
+                correctCount++;
+                document.getElementById('game-score').textContent = score;
+                playSFX('correct');
+
+                const praises = ["MasyaAllah, Betul! 🌟", "Alhamdulillah, Pintar! 🎉", "Hebat Sekali! ✨", "Benar! Keren Banget! 👏"];
+                fbBox.className = 'mt-6 rounded-2xl p-5 border-2 bg-emerald-50 border-emerald-300 text-emerald-900 animate-pop-in';
+                fbIcon.textContent = '🌟';
+                fbTitle.textContent = praises[Math.floor(Math.random() * praises.length)];
+            } else {
+                playSFX('wrong');
+                fbBox.className = 'mt-6 rounded-2xl p-5 border-2 bg-amber-50 border-amber-300 text-amber-900 animate-pop-in';
+                fbIcon.textContent = '💡';
+                fbTitle.textContent = 'Belum tepat, yuk kita pelajari bersama!';
+            }
+
+            fbExp.textContent = q.explanation;
+            btnNext.textContent = (currentIndex === sessionQuestions.length - 1)
+                ? 'Lihat Hasil! 🏆'
+                : 'Soal Berikutnya ➡';
+
+            fbBox.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            playSFX('click');
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            if (currentIndex < sessionQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResultScreen();
+            }
+        }
+
+        /* =========================================================================
+         * 9. LAYAR HASIL AKHIR & BINTANG
+         * ========================================================================= */
+        function showResultScreen() {
+            showScreen('screen-result');
+            const total = sessionQuestions.length;
+
+            let stars = 1;
+            let badge = "🌱 Semangat Belajar!";
+            let title = "Tetap Semangat Belajar ya!";
+            let msg = "Yuk lihat Kamus Mini lalu coba lagi! InsyaAllah makin lancar!";
+
+            if (score >= 80) {
+                stars = 3;
+                badge = "🏆 Bintang Hijaiyah Madani!";
+                title = "MasyaAllah, Hebat Sekali!";
+                msg = "Kamu Bintang Hijaiyah Madani! Pertahankan semangat belajarmu ya!";
+                playSFX('win');
+                startConfetti();
+            } else if (score >= 50) {
+                stars = 2;
+                badge = "⭐ Sahabat Qur'an Cerdas!";
+                title = "Alhamdulillah, Bagus!";
+                msg = "Terus berlatih ya, sedikit lagi nilaimu sempurna!";
+                playSFX('win');
+            } else {
+                playSFX('correct');
+            }
+
+            document.getElementById('result-badge').textContent = badge;
+            document.getElementById('result-title').textContent = title;
+            document.getElementById('result-message').textContent = msg;
+            document.getElementById('result-score').textContent = `${score} / 100`;
+            document.getElementById('result-correct').textContent = `${correctCount} / ${total}`;
+
+            const starsContainer = document.getElementById('result-stars');
+            starsContainer.innerHTML = '';
+
+            for (let i = 1; i <= 3; i++) {
+                const earned = i <= stars;
+                const wrap = document.createElement('div');
+                wrap.className = 'star-animate';
+                wrap.style.animationDelay = `${(i - 1) * 0.2}s`;
+                wrap.innerHTML = `
+                    <svg class="w-16 h-16 sm:w-20 sm:h-20 ${earned ? 'text-amber-400 drop-shadow-md' : 'text-slate-200'}" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+                    </svg>
+                `;
+                starsContainer.appendChild(wrap);
+            }
+        }
+
+        function replayLevel() {
+            if (currentLevel) startGame(currentLevel);
+        }
+
+        /* =========================================================================
+         * 10. MODAL KONFIRMASI KELUAR
+         * ========================================================================= */
+        function openExitModal() {
+            playSFX('click');
+            document.getElementById('exit-modal').classList.remove('hidden');
+        }
+
+        function closeExitModal() {
+            playSFX('click');
+            document.getElementById('exit-modal').classList.add('hidden');
+        }
+
+        function confirmExitToMenu() {
+            document.getElementById('exit-modal').classList.add('hidden');
+            goToMenu();
+        }
+
+        /* =========================================================================
+         * 11. EFEK KONFETI PERAYAAN (BUILT-IN CANVAS)
+         * ========================================================================= */
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const ctx = confettiCanvas.getContext('2d');
+        let confettiParticles = [];
+        let confettiAnimId = null;
+
+        function resizeConfetti() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfetti);
+        resizeConfetti();
+
+        function startConfetti() {
+            stopConfetti();
+            const colors = ['#10B981', '#F59E0B', '#34D399', '#FBBF24', '#14B8A6', '#A78BFA'];
+            confettiParticles = [];
+
+            for (let i = 0; i < 85; i++) {
+                confettiParticles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: Math.random() * -confettiCanvas.height,
+                    w: Math.random() * 10 + 6,
+                    h: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 6 - 3
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                let active = false;
+
+                confettiParticles.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.rotation += p.rotationSpeed;
+                    if (p.y < confettiCanvas.height + 20) active = true;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+
+                if (active) {
+                    confettiAnimId = requestAnimationFrame(animate);
+                } else {
+                    ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                }
+            }
+            animate();
+        }
+
+        function stopConfetti() {
+            if (confettiAnimId) {
+                cancelAnimationFrame(confettiAnimId);
+                confettiAnimId = null;
+            }
+            ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+    </script>
+</body>
+</html>
